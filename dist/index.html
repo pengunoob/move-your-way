@@ -20,6 +20,7 @@
     </a>
     <nav aria-label="Main navigation">
       <a href="#how">How it works</a>
+      <a href="#find-your-way">Find your way</a>
       <a href="#cards">Pick a move</a>
       <a class="deck-nav-link" href="#my-deck">My deck <span id="nav-deck-count">0</span></a>
       <button class="nav-draw" data-open-draw>Draw a card <span aria-hidden="true">→</span></button>
@@ -121,6 +122,43 @@
       <div class="collection-grid" id="collection-grid" aria-live="polite"></div>
     </section>
 
+    <section class="move-finder" id="find-your-way" aria-labelledby="finder-title">
+      <div class="finder-heading">
+        <div>
+          <p class="section-kicker">FIND YOUR WAY IN</p>
+          <h2 id="finder-title">What feels good<br><span>right now?</span></h2>
+        </div>
+        <div class="finder-note">
+          <strong>There’s no best route.</strong>
+          <p>Pick one thing that matters—or mix a few. Skip anything you don’t care about today.</p>
+        </div>
+      </div>
+
+      <div class="quick-paths" aria-label="Quick ways into the activity deck">
+        <button data-path="easy"><span aria-hidden="true">🌱</span><strong>Keep it easy</strong><small>Gentle, familiar, quick</small></button>
+        <button data-path="laugh"><span aria-hidden="true">😄</span><strong>Make me laugh</strong><small>Playful and game-like</small></button>
+        <button data-path="calm"><span aria-hidden="true">☁️</span><strong>I need calm</strong><small>Slow and low-key</small></button>
+        <button data-path="small"><span aria-hidden="true">📦</span><strong>Tiny space</strong><small>Room to move: minimal</small></button>
+        <button data-path="explore"><span aria-hidden="true">🔎</span><strong>Go explore</strong><small>Curious and outdoors</small></button>
+        <button data-path="together"><span aria-hidden="true">✌️</span><strong>With someone</strong><small>Moves to share</small></button>
+      </div>
+
+      <div class="filter-studio" aria-label="Build your own activity filters">
+        <div class="filter-studio-head">
+          <div><span class="step-dot">OR</span><strong>Build your own mix</strong></div>
+          <div class="filter-studio-actions"><button class="clear-filters" id="clear-filters">Clear all</button><a href="#cards">See matches ↓</a></div>
+        </div>
+        <div class="filter-groups" id="filter-groups">
+          <fieldset data-group="comfort"><legend>Comfort</legend><button data-value="soft">Soft start</button><button data-value="familiar">Feels familiar</button><button data-value="brave">Try something new</button></fieldset>
+          <fieldset data-group="mood"><legend>Mood</legend><button data-value="calm">Calm</button><button data-value="playful">Playful</button><button data-value="focused">Focused</button><button data-value="curious">Curious</button></fieldset>
+          <fieldset data-group="time"><legend>Time</legend><button data-value="quick">Under 5 min</button><button data-value="medium">5–10 min</button><button data-value="longer">10+ min</button></fieldset>
+          <fieldset data-group="energy"><legend>Energy</legend><button data-value="low">Low</button><button data-value="mid">Medium</button><button data-value="high">High</button></fieldset>
+          <fieldset data-group="space"><legend>Space</legend><button data-value="tiny">Tiny spot</button><button data-value="room">One room</button><button data-value="outdoors">Outdoors</button></fieldset>
+          <fieldset data-group="vibe"><legend>Vibe</legend><button data-value="solo">Solo</button><button data-value="together">With someone</button><button data-value="creative">Creative</button><button data-value="game">Game-like</button></fieldset>
+        </div>
+      </div>
+    </section>
+
     <section class="gallery" id="cards" aria-labelledby="cards-title">
       <div class="gallery-heading">
         <div>
@@ -133,7 +171,10 @@
         <button class="filter active" data-filter="all" aria-pressed="true">All moves <span id="all-count">32</span></button>
         <button class="filter" data-filter="home" aria-pressed="false">At home <span id="home-count"></span></button>
         <button class="filter" data-filter="outside" aria-pressed="false">Outside <span id="outside-count"></span></button>
+        <p class="match-summary" id="match-summary" role="status">Showing all 32 moves</p>
+        <button class="draw-matches" id="draw-matches">Shuffle these ✦</button>
       </div>
+      <div class="closest-note" id="closest-note" hidden><strong>No exact match—and that’s okay.</strong> Here are the moves closest to your mix.</div>
       <div class="card-grid" id="card-grid" aria-live="polite"></div>
     </section>
 

@@ -33,6 +33,47 @@ const activities = [
   { name: "Neighborhood NPC", type: "outside", icon: "🕹️", time: "15 min", color: "#dfff00", text: "Walk like a video-game character and collect imaginary power-ups you pass." }
 ];
 
+const activityTraits = [
+  ["familiar","playful","high","room",["solo","creative"],"Play the first song and move just your shoulders."],
+  ["brave","focused","mid","room",["solo","game"],"Put down one pillow as your first safe spot."],
+  ["familiar","focused","low","room",["solo","game"],"Roll up one pair of socks and take one shot."],
+  ["soft","playful","low","tiny",["together"],"Choose who leads and copy one slow pose."],
+  ["familiar","playful","high","room",["solo","game"],"Point to two safe landing spots."],
+  ["brave","playful","mid","room",["solo","creative"],"Pick one animal and cross the room once."],
+  ["familiar","playful","mid","room",["together","game"],"Press play and freeze after ten seconds."],
+  ["familiar","focused","mid","room",["solo"],"Carry five clean things to where they belong."],
+  ["brave","focused","low","room",["solo","game"],"Take five silent steps toward the nearest doorway."],
+  ["familiar","playful","mid","room",["together","game"],"Tap the balloon up one time."],
+  ["soft","playful","mid","tiny",["solo","game"],"Stand up when the next break begins."],
+  ["familiar","focused","mid","room",["solo"],"Walk up and down once at an easy pace."],
+  ["familiar","focused","mid","room",["solo"],"Choose one song and clear one small surface."],
+  ["brave","focused","mid","tiny",["solo","creative"],"Make one slow-motion air punch."],
+  ["familiar","playful","mid","tiny",["together","game"],"Roll once and choose what that number means."],
+  ["soft","calm","low","tiny",["together","creative"],"Make the letter T with your body."],
+  ["brave","playful","mid","outdoors",["together","game"],"Draw one start line and one finish line."],
+  ["soft","curious","low","outdoors",["solo","creative"],"Find one thing that is your favorite color."],
+  ["familiar","playful","high","outdoors",["together","game"],"Find your shadow and wave to it."],
+  ["brave","playful","high","outdoors",["solo","game"],"Find one puddle and make a tiny splash."],
+  ["soft","curious","low","outdoors",["solo","creative"],"Step outside and spot one tiny detail."],
+  ["soft","calm","low","outdoors",["solo","creative"],"Look up and choose one cloud to follow."],
+  ["familiar","curious","mid","outdoors",["solo","creative"],"Take one photo of a texture nearby."],
+  ["brave","focused","high","outdoors",["solo","game"],"Step over one line or crack safely."],
+  ["brave","playful","high","outdoors",["together","game"],"Pick up one fallen leaf and hold it high."],
+  ["soft","curious","low","outdoors",["solo"],"Walk to the end of your street or path."],
+  ["familiar","playful","high","outdoors",["together","game"],"Name one color and find it nearby."],
+  ["soft","calm","low","outdoors",["solo","creative"],"Close your eyes safely and notice one sound."],
+  ["brave","playful","mid","outdoors",["solo","creative"],"Find one fallen stick that feels magical."],
+  ["familiar","playful","high","outdoors",["together","game"],"Blow or chase one bubble."],
+  ["soft","calm","low","outdoors",["solo","creative"],"Take ten slow moon-gravity steps."],
+  ["brave","playful","mid","outdoors",["solo","game"],"Choose your character walk and take ten steps."]
+];
+
+activities.forEach((activity, index) => {
+  const [comfort, mood, energy, space, vibe, first] = activityTraits[index];
+  const minutes = Number.parseInt(activity.time, 10);
+  Object.assign(activity, { comfort, mood, energy, space, vibe, first, timeGroup: minutes < 5 ? "quick" : minutes <= 10 ? "medium" : "longer" });
+});
+
 const grid = document.querySelector("#card-grid");
 const dialog = document.querySelector("#draw-dialog");
 const completionDialog = document.querySelector("#completion-dialog");
@@ -42,6 +83,9 @@ const STORAGE_KEY = "moveYourWayCollectionV1";
 const defaultProgress = { saved: [], active: null, completed: {} };
 let progress = loadProgress();
 let lastDraw = -1;
+let locationFilter = "all";
+let currentMatches = activities.map((_, index) => index);
+const finderFilters = {};
 
 function loadProgress() {
   try {
@@ -74,15 +118,42 @@ function cardMarkup(activity, index, button = true) {
     <span class="move-info">
       <h3>${activity.name}</h3>
       <p>${activity.text}</p>
+      <span class="tiny-step"><strong>Tiny first step:</strong> ${activity.first}</span>
+      <span class="trait-row" aria-label="Activity tags"><span>${activity.mood}</span><span>${activity.energy} energy</span><span>${activity.vibe[0]}</span></span>
       <span class="move-time"><span>⏱ ${activity.time}</span><i aria-hidden="true">↗</i></span>
     </span>
   </${tag}>`;
 }
 
-function render(filter = "all") {
-  grid.innerHTML = activities.map((activity, index) => ({ activity, index }))
-    .filter(({ activity }) => filter === "all" || activity.type === filter)
-    .map(({ activity, index }) => cardMarkup(activity, index)).join("");
+function activityMatches(activity) {
+  if (locationFilter !== "all" && activity.type !== locationFilter) return false;
+  return Object.entries(finderFilters).every(([group, value]) => {
+    if (group === "time") return activity.timeGroup === value;
+    if (group === "vibe") return activity.vibe.includes(value);
+    return activity[group] === value;
+  });
+}
+
+function matchScore(activity) {
+  return Object.entries(finderFilters).reduce((score, [group, value]) => {
+    const matches = group === "time" ? activity.timeGroup === value : group === "vibe" ? activity.vibe.includes(value) : activity[group] === value;
+    return score + (matches ? 1 : 0);
+  }, 0);
+}
+
+function render() {
+  const allForLocation = activities.map((activity, index) => ({ activity, index })).filter(({ activity }) => locationFilter === "all" || activity.type === locationFilter);
+  let matches = allForLocation.filter(({ activity }) => activityMatches(activity));
+  const usedFinder = Object.keys(finderFilters).length > 0;
+  const exact = matches.length > 0;
+  if (!exact && usedFinder) {
+    const best = Math.max(...allForLocation.map(({ activity }) => matchScore(activity)));
+    matches = allForLocation.filter(({ activity }) => matchScore(activity) === best).slice(0, 8);
+  }
+  currentMatches = matches.map(({ index }) => index);
+  grid.innerHTML = matches.map(({ activity, index }) => cardMarkup(activity, index)).join("");
+  document.querySelector("#closest-note").hidden = exact || !usedFinder;
+  document.querySelector("#match-summary").textContent = usedFinder ? `${matches.length} ${exact ? "matching" : "closest"} move${matches.length === 1 ? "" : "s"}` : `Showing ${matches.length} move${matches.length === 1 ? "" : "s"}`;
 }
 
 function showCard(index) {
@@ -174,13 +245,67 @@ document.querySelectorAll(".filter").forEach(button => button.addEventListener("
   document.querySelectorAll(".filter").forEach(item => { item.classList.remove("active"); item.setAttribute("aria-pressed", "false"); });
   button.classList.add("active");
   button.setAttribute("aria-pressed", "true");
-  render(button.dataset.filter);
+  locationFilter = button.dataset.filter;
+  render();
 }));
+document.querySelectorAll("#filter-groups button").forEach(button => {
+  button.setAttribute("aria-pressed", "false");
+  button.addEventListener("click", () => {
+    const fieldset = button.closest("[data-group]");
+    const group = fieldset.dataset.group;
+    const wasActive = button.classList.contains("active");
+    fieldset.querySelectorAll("button").forEach(item => { item.classList.remove("active"); item.setAttribute("aria-pressed", "false"); });
+    if (wasActive) delete finderFilters[group];
+    else {
+      finderFilters[group] = button.dataset.value;
+      button.classList.add("active");
+      button.setAttribute("aria-pressed", "true");
+    }
+    render();
+  });
+});
+
+const quickPaths = {
+  easy: { comfort: "soft", energy: "low", time: "medium" },
+  laugh: { mood: "playful", vibe: "game" },
+  calm: { mood: "calm", energy: "low" },
+  small: { space: "tiny" },
+  explore: { mood: "curious", space: "outdoors" },
+  together: { vibe: "together" }
+};
+
+function syncFinderButtons() {
+  document.querySelectorAll("#filter-groups [data-value]").forEach(button => {
+    const active = finderFilters[button.closest("[data-group]").dataset.group] === button.dataset.value;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+document.querySelectorAll("[data-path]").forEach(button => button.addEventListener("click", () => {
+  Object.keys(finderFilters).forEach(key => delete finderFilters[key]);
+  Object.assign(finderFilters, quickPaths[button.dataset.path]);
+  syncFinderButtons();
+  render();
+  document.querySelector("#cards").scrollIntoView({ behavior: "smooth", block: "start" });
+}));
+
+document.querySelector("#clear-filters").addEventListener("click", () => {
+  Object.keys(finderFilters).forEach(key => delete finderFilters[key]);
+  syncFinderButtons();
+  render();
+});
 grid.addEventListener("click", event => {
   const card = event.target.closest("[data-card]");
   if (card) openDraw(Number(card.dataset.card));
 });
 document.querySelector("#redraw").addEventListener("click", randomCard);
+document.querySelector("#draw-matches").addEventListener("click", () => {
+  if (!currentMatches.length) return;
+  let index = currentMatches[Math.floor(Math.random() * currentMatches.length)];
+  if (currentMatches.length > 1) while (index === lastDraw) index = currentMatches[Math.floor(Math.random() * currentMatches.length)];
+  openDraw(index);
+});
 document.querySelector("#save-card").addEventListener("click", () => toggleSaved(lastDraw));
 document.querySelector("#dialog-close").addEventListener("click", () => dialog.close());
 document.querySelector("#done").addEventListener("click", () => startActivity(lastDraw));
