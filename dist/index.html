@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Move Your Way by Nike — fun activity cards for kids who would rather play than play sports.">
+  <title>Move Your Way — Nike</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Fugaz+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#cards">Skip to the moves</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Move Your Way home">
+      <span class="nike-wordmark">NIKE</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="campaign-name">MOVE YOUR WAY</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#how">How it works</a>
+      <a href="#cards">Pick a move</a>
+      <button class="nav-draw" data-open-draw>Draw a card <span aria-hidden="true">→</span></button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <img class="hero-art" src="assets/move-your-way-hero.png" alt="Kids dancing, making a pillow path, drawing with chalk and exploring outside as colorful activity cards float around them.">
+      <div class="hero-shade"></div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> A movement deck by Nike</p>
+        <h1 id="hero-title">NO TEAM.<br>NO SCORE.<br><em>ALL MOVE.</em></h1>
+        <p class="hero-text">Exercise doesn’t have to look like sport. Shuffle the deck and find a move that feels like you.</p>
+        <div class="hero-actions">
+          <button class="button button-dark" data-open-draw>Draw a move <span aria-hidden="true">↗</span></button>
+          <a class="button button-light" href="#cards">Pick my own</a>
+        </div>
+      </div>
+      <div class="hero-sticker" aria-hidden="true">
+        <span>100%</span>
+        <small>YOUR RULES</small>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">SCROLL TO EXPLORE <span>↓</span></div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>MOVE FOR FUN ✦ NO TRYOUTS NEEDED ✦ EVERY MOVE COUNTS ✦ ZERO WRONG ANSWERS ✦</span>
+        <span>MOVE FOR FUN ✦ NO TRYOUTS NEEDED ✦ EVERY MOVE COUNTS ✦ ZERO WRONG ANSWERS ✦</span>
+      </div>
+    </div>
+
+    <section class="how" id="how" aria-labelledby="how-title">
+      <div class="section-kicker">HOW TO PLAY</div>
+      <h2 id="how-title">Your next move is<br><span>three taps away.</span></h2>
+      <div class="steps">
+        <article><span class="step-number">01</span><div class="step-icon">☝️</div><h3>Tap the deck</h3><p>Hit “Draw a move” and let chance do the choosing.</p></article>
+        <article><span class="step-number">02</span><div class="step-icon">🃏</div><h3>Reveal your card</h3><p>Get a quick, no-pressure activity you can do your way.</p></article>
+        <article><span class="step-number">03</span><div class="step-icon">⚡</div><h3>Make it yours</h3><p>Follow it, remix it, or redraw. You’re in charge.</p></article>
+      </div>
+    </section>
+
+    <section class="draw-zone" aria-labelledby="draw-title">
+      <div class="draw-copy">
+        <p class="section-kicker light">FEELING LUCKY?</p>
+        <h2 id="draw-title">Let the deck<br>decide.</h2>
+        <p>One tap. One surprise. A few minutes of moving without anyone keeping score.</p>
+        <button class="button button-volt" data-open-draw>Shuffle & draw <span aria-hidden="true">✦</span></button>
+      </div>
+      <button class="deck-preview" data-open-draw aria-label="Draw a random move card">
+        <span class="card card-back back-three" aria-hidden="true"></span>
+        <span class="card card-back back-two" aria-hidden="true"></span>
+        <span class="card card-back back-one">
+          <span class="mini-nike">NIKE</span>
+          <span class="deck-burst">MYW</span>
+          <strong>MOVE<br>YOUR<br>WAY</strong>
+          <small>TAP TO DRAW</small>
+        </span>
+      </button>
+    </section>
+
+    <section class="gallery" id="cards" aria-labelledby="cards-title">
+      <div class="gallery-heading">
+        <div>
+          <p class="section-kicker">PICK YOUR OWN MOVE</p>
+          <h2 id="cards-title">Choose your<br><span>side quest.</span></h2>
+        </div>
+        <p>Not into surprises? Browse the full deck and choose whatever matches your mood, space, and energy.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter activities">
+        <button class="filter active" data-filter="all" aria-pressed="true">All moves <span id="all-count">32</span></button>
+        <button class="filter" data-filter="home" aria-pressed="false">At home <span id="home-count"></span></button>
+        <button class="filter" data-filter="outside" aria-pressed="false">Outside <span id="outside-count"></span></button>
+      </div>
+      <div class="card-grid" id="card-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="permission-slip" aria-label="Campaign message">
+      <p class="section-kicker">A NOTE FROM NIKE</p>
+      <blockquote>“If it gets you moving,<br><em>it counts.</em>”</blockquote>
+      <p>You don’t have to be sporty to be active. There’s no uniform, no finish line, and no one way to move.</p>
+      <button class="button button-dark" data-open-draw>Find my move</button>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-brand"><span class="nike-wordmark">NIKE</span><span>MOVE YOUR WAY</span></div>
+    <p>Move for you. Move for fun. Just move.</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <dialog class="draw-dialog" id="draw-dialog" aria-labelledby="dialog-title">
+    <button class="dialog-close" id="dialog-close" aria-label="Close">×</button>
+    <div class="dialog-intro">
+      <p class="section-kicker light">YOUR RANDOM MOVE</p>
+      <h2 id="dialog-title">The deck says...</h2>
+    </div>
+    <div class="draw-stage" id="draw-stage"></div>
+    <div class="dialog-actions">
+      <button class="button button-volt" id="redraw">Draw again ↻</button>
+      <button class="button button-outline" id="done">I’m doing this one ✓</button>
+    </div>
+    <p class="draw-tip">Nope? Redraw as many times as you like. Your move, your rules.</p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Quest accepted. Go make it yours! ⚡</div>
+  <script src="script.js"></script>
+</body>
+</html>
