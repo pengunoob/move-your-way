@@ -21,6 +21,7 @@
     <nav aria-label="Main navigation">
       <a href="#how">How it works</a>
       <a href="#cards">Pick a move</a>
+      <a class="deck-nav-link" href="#my-deck">My deck <span id="nav-deck-count">0</span></a>
       <button class="nav-draw" data-open-draw>Draw a card <span aria-hidden="true">→</span></button>
     </nav>
   </header>
@@ -81,6 +82,45 @@
       </button>
     </section>
 
+    <section class="active-quest" id="active-quest" aria-labelledby="active-title" hidden>
+      <div class="active-quest-topline">
+        <p class="section-kicker">QUEST IN PROGRESS</p>
+        <span class="active-pulse"><i></i> Active now</span>
+      </div>
+      <div class="active-quest-layout">
+        <div class="active-icon" id="active-icon" aria-hidden="true"></div>
+        <div class="active-copy">
+          <p id="active-meta"></p>
+          <h2 id="active-title"></h2>
+          <p id="active-description"></p>
+        </div>
+        <div class="active-actions">
+          <button class="button button-dark" id="finish-activity">I finished it! <span aria-hidden="true">✓</span></button>
+          <button class="text-button" id="switch-activity">Pick a different move</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="my-deck" id="my-deck" aria-labelledby="deck-title">
+      <div class="deck-heading">
+        <div>
+          <p class="section-kicker light">YOUR COLLECTION</p>
+          <h2 id="deck-title">My move<br><span>deck.</span></h2>
+        </div>
+        <div class="deck-stats" aria-label="Your movement stats">
+          <div><strong id="saved-stat">0</strong><span>Cards saved</span></div>
+          <div><strong id="completed-stat">0</strong><span>Moves finished</span></div>
+          <div><strong id="unique-stat">0</strong><span>Cards stamped</span></div>
+        </div>
+      </div>
+      <div class="deck-empty" id="deck-empty">
+        <div class="empty-card" aria-hidden="true">＋</div>
+        <div><h3>Your deck is waiting.</h3><p>Open any move card and tap “Add to my deck” to start your collection.</p></div>
+        <a class="button button-volt" href="#cards">Browse moves</a>
+      </div>
+      <div class="collection-grid" id="collection-grid" aria-live="polite"></div>
+    </section>
+
     <section class="gallery" id="cards" aria-labelledby="cards-title">
       <div class="gallery-heading">
         <div>
@@ -120,12 +160,26 @@
     <div class="draw-stage" id="draw-stage"></div>
     <div class="dialog-actions">
       <button class="button button-volt" id="redraw">Draw again ↻</button>
-      <button class="button button-outline" id="done">I’m doing this one ✓</button>
+      <button class="button button-outline" id="save-card">＋ Add to my deck</button>
+      <button class="button button-coral" id="done">Start this move →</button>
     </div>
     <p class="draw-tip">Nope? Redraw as many times as you like. Your move, your rules.</p>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite">Quest accepted. Go make it yours! ⚡</div>
+  <dialog class="completion-dialog" id="completion-dialog" aria-labelledby="completion-title">
+    <div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="completion-stamp" aria-hidden="true">✓</div>
+    <p class="section-kicker">MOVE COMPLETE</p>
+    <h2 id="completion-title">You did it<br><span>your way.</span></h2>
+    <p id="completion-copy"></p>
+    <div class="completion-total"><strong id="completion-total">1</strong><span>total moves finished</span></div>
+    <div class="completion-actions">
+      <button class="button button-dark" id="complete-close">Back to my deck</button>
+      <button class="button button-light" id="complete-draw">Draw another</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
 </body>
 </html>

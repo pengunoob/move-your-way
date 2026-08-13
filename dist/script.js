@@ -35,9 +35,32 @@ const activities = [
 
 const grid = document.querySelector("#card-grid");
 const dialog = document.querySelector("#draw-dialog");
+const completionDialog = document.querySelector("#completion-dialog");
 const stage = document.querySelector("#draw-stage");
 const toast = document.querySelector("#toast");
+const STORAGE_KEY = "moveYourWayCollectionV1";
+const defaultProgress = { saved: [], active: null, completed: {} };
+let progress = loadProgress();
 let lastDraw = -1;
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return saved && Array.isArray(saved.saved) ? { ...defaultProgress, ...saved } : { ...defaultProgress };
+  } catch { return { ...defaultProgress }; }
+}
+
+function saveProgress() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  renderProgress();
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  window.clearTimeout(showToast.timeout);
+  showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 3000);
+}
 
 function cardMarkup(activity, index, button = true) {
   const tag = button ? "button" : "article";
@@ -65,6 +88,7 @@ function render(filter = "all") {
 function showCard(index) {
   lastDraw = index;
   stage.innerHTML = cardMarkup(activities[index], index, false);
+  updateSaveButton();
 }
 
 function randomCard() {
@@ -76,6 +100,69 @@ function randomCard() {
 function openDraw(index) {
   if (Number.isInteger(index)) showCard(index); else randomCard();
   if (!dialog.open) dialog.showModal();
+}
+
+function updateSaveButton() {
+  const saved = progress.saved.includes(lastDraw);
+  const button = document.querySelector("#save-card");
+  button.textContent = saved ? "✓ Saved to my deck" : "+ Add to my deck";
+  button.classList.toggle("is-saved", saved);
+}
+
+function toggleSaved(index) {
+  const position = progress.saved.indexOf(index);
+  if (position >= 0) {
+    progress.saved.splice(position, 1);
+    showToast("Card removed from your deck.");
+  } else {
+    progress.saved.push(index);
+    showToast(`${activities[index].name} added to your deck!`);
+  }
+  saveProgress();
+  updateSaveButton();
+}
+
+function startActivity(index) {
+  if (!progress.saved.includes(index)) progress.saved.push(index);
+  progress.active = index;
+  saveProgress();
+  dialog.close();
+  document.querySelector("#active-quest").scrollIntoView({ behavior: "smooth", block: "center" });
+  showToast("Quest started. Come back when you finish! ⚡");
+}
+
+function renderProgress() {
+  const total = Object.values(progress.completed).reduce((sum, count) => sum + count, 0);
+  const unique = Object.keys(progress.completed).filter(index => progress.completed[index] > 0).length;
+  document.querySelector("#nav-deck-count").textContent = progress.saved.length;
+  document.querySelector("#saved-stat").textContent = progress.saved.length;
+  document.querySelector("#completed-stat").textContent = total;
+  document.querySelector("#unique-stat").textContent = unique;
+
+  const activeSection = document.querySelector("#active-quest");
+  if (Number.isInteger(progress.active) && activities[progress.active]) {
+    const activity = activities[progress.active];
+    activeSection.hidden = false;
+    document.querySelector("#active-icon").textContent = activity.icon;
+    document.querySelector("#active-icon").style.setProperty("--active-color", activity.color);
+    document.querySelector("#active-meta").textContent = `${activity.type === "home" ? "At home" : "Outside"} · ${activity.time}`;
+    document.querySelector("#active-title").textContent = activity.name;
+    document.querySelector("#active-description").textContent = activity.text;
+  } else {
+    activeSection.hidden = true;
+  }
+
+  const empty = document.querySelector("#deck-empty");
+  const collection = document.querySelector("#collection-grid");
+  empty.hidden = progress.saved.length > 0;
+  collection.innerHTML = progress.saved.map(index => {
+    const count = progress.completed[index] || 0;
+    return `<div class="collection-item">
+      ${cardMarkup(activities[index], index)}
+      <button class="remove-card" data-remove-card="${index}" aria-label="Remove ${activities[index].name} from your deck">×</button>
+      ${count ? `<span class="completion-badge">DONE${count > 1 ? `<br>×${count}` : ""}</span>` : ""}
+    </div>`;
+  }).join("");
 }
 
 document.querySelector("#all-count").textContent = activities.length;
@@ -94,11 +181,38 @@ grid.addEventListener("click", event => {
   if (card) openDraw(Number(card.dataset.card));
 });
 document.querySelector("#redraw").addEventListener("click", randomCard);
+document.querySelector("#save-card").addEventListener("click", () => toggleSaved(lastDraw));
 document.querySelector("#dialog-close").addEventListener("click", () => dialog.close());
-document.querySelector("#done").addEventListener("click", () => {
-  dialog.close();
-  toast.classList.add("show");
-  window.setTimeout(() => toast.classList.remove("show"), 3000);
+document.querySelector("#done").addEventListener("click", () => startActivity(lastDraw));
+document.querySelector("#finish-activity").addEventListener("click", () => {
+  if (!Number.isInteger(progress.active)) return;
+  const finished = progress.active;
+  progress.completed[finished] = (progress.completed[finished] || 0) + 1;
+  progress.active = null;
+  saveProgress();
+  const total = Object.values(progress.completed).reduce((sum, count) => sum + count, 0);
+  document.querySelector("#completion-copy").textContent = `${activities[finished].name} is officially stamped complete and saved in your collection.`;
+  document.querySelector("#completion-total").textContent = total;
+  completionDialog.showModal();
+});
+document.querySelector("#switch-activity").addEventListener("click", () => openDraw());
+document.querySelector("#complete-close").addEventListener("click", () => {
+  completionDialog.close();
+  document.querySelector("#my-deck").scrollIntoView({ behavior: "smooth" });
+});
+document.querySelector("#complete-draw").addEventListener("click", () => {
+  completionDialog.close();
+  openDraw();
+});
+document.querySelector("#collection-grid").addEventListener("click", event => {
+  const remove = event.target.closest("[data-remove-card]");
+  if (remove) {
+    event.stopPropagation();
+    toggleSaved(Number(remove.dataset.removeCard));
+    return;
+  }
+  const card = event.target.closest("[data-card]");
+  if (card) openDraw(Number(card.dataset.card));
 });
 dialog.addEventListener("click", event => {
   const box = dialog.getBoundingClientRect();
@@ -106,3 +220,4 @@ dialog.addEventListener("click", event => {
 });
 
 render();
+renderProgress();
